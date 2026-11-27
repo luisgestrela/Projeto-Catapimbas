@@ -388,7 +388,7 @@ export function BancaDetalhe() {
     criterios: b.criterios || [],
   };
   return <P.BancaDetalhePage banca={banca} podeEditar={gerencia(app.papel)} podeGerarAcesso={app.papel === "administrador" || app.papel === "superadmin"}
-    onGerarLink={(avaliadorId) => app.gerarLinkBanca(b.id, avaliadorId)} onVoltar={() => nav("/bancas")}
+    onGerarLink={() => app.gerarLinkBanca(b.id)} onVoltar={() => nav("/bancas")}
     onEditar={() => nav(`/bancas/${b.id}/editar`)} onVerResultados={() => nav(`/bancas/${b.id}/resultados`)} />;
 }
 

@@ -204,8 +204,8 @@ export function AppProvider({ children }) {
       () => api.post(`/bancas/${bancaId}/projetos/${projetoId}/acesso`, { avaliadorId }),
       { silencioso: true },
     ),
-    gerarLinkBanca: (bancaId, avaliadorId) => acao(
-      () => api.post(`/bancas/${bancaId}/acesso`, { avaliadorId }),
+    gerarLinkBanca: (bancaId) => acao(
+      () => api.post(`/bancas/${bancaId}/acesso`, {}),
       { silencioso: true },
     ),
     publicarResultado: (bancaId) => acao(() => api.post(`/bancas/${bancaId}/publicar`)),

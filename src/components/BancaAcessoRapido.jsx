@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import Button from "./Button";
 import Card from "./Card";
-import Select from "./Select";
 
 export default function BancaAcessoRapido({ bancaId, bancaNome, avaliadores = [], podeGerar = false, onGerarLink }) {
-  const [avaliadorId, setAvaliadorId] = useState("");
   const [token, setToken] = useState("");
   const [qr, setQr] = useState("");
   const [copiado, setCopiado] = useState(false);
@@ -22,9 +20,9 @@ export default function BancaAcessoRapido({ bancaId, bancaNome, avaliadores = []
   }, [link]);
 
   async function gerar() {
-    if (!avaliadorId || !onGerarLink) return;
+    if (!avaliadores.length || !onGerarLink) return;
     setGerando(true); setErro("");
-    const r = await onGerarLink(Number(avaliadorId));
+    const r = await onGerarLink();
     setGerando(false);
     if (r?.erro) { setErro(r.erro); return; }
     const novoToken = r.resultado?.token || "";
@@ -43,13 +41,13 @@ export default function BancaAcessoRapido({ bancaId, bancaNome, avaliadores = []
       <div className="quick-access">
         {qr ? <img className="project-qr" src={qr} alt={`QR Code para abrir a banca ${bancaNome || ""}`} /> : <div className="project-qr project-qr-loading" aria-hidden="true">Gere um link para criar o QR Code</div>}
         <div className="quick-access-copy">
-          <p>Gere um link individual para o avaliador acessar todos os projetos desta banca, sem precisar criar uma conta.</p>
+          <p>Gere um link universal para qualquer avaliador designado acessar todos os projetos desta banca, sem precisar criar uma conta.</p>
           {erro && <div className="alert" role="alert">{erro}</div>}
           {podeGerar && <div className="quick-access-generator" aria-label="Gerar acesso seguro à banca">
-            <Select label="Avaliador responsável" name="avaliador-banca-acesso" placeholder={avaliadores.length ? "Selecione o avaliador" : "Nenhum avaliador designado"} value={avaliadorId} disabled={!avaliadores.length} onChange={(e) => { setAvaliadorId(e.target.value); setToken(""); }} options={avaliadores.map((a) => ({ value: a.id, label: a.nome }))} />
-            <Button size="sm" onClick={gerar} disabled={!avaliadorId || gerando}>{gerando ? "Gerando link…" : "Gerar QR Code da banca"}</Button>
+            <p className="muted">Todos os avaliadores designados poderão escolher o próprio nome ao abrir este mesmo link.</p>
+            <Button size="sm" onClick={gerar} disabled={!avaliadores.length || gerando}>{gerando ? "Gerando link…" : "Gerar QR Code universal da banca"}</Button>
           </div>}
-          <label className="field quick-link-field"><span>{token ? "Link seguro da banca" : "Link seguro da banca"}</span><input readOnly value={link || "Selecione um avaliador e gere o link"} aria-label="Link seguro da banca" onFocus={(e) => e.target.select()} /></label>
+          <label className="field quick-link-field"><span>Link universal seguro da banca</span><input readOnly value={link || "Gere o link universal da banca"} aria-label="Link universal seguro da banca" onFocus={(e) => e.target.select()} /></label>
           <div className="row"><Button onClick={copiar} disabled={!link}>{copiado ? "Link copiado" : "Copiar link"}</Button></div>
         </div>
       </div>
