@@ -11,7 +11,7 @@ Plataforma web multi-institucional para **gestão e avaliação de startups e pr
 - **Projetos e bancas.** Cadastro, filtros, paginação, detalhes, equipes e avaliadores designados.
 - **Acesso rápido aos projetos.** Cada projeto possui link direto copiável e QR Code para compartilhamento com avaliadores; o destino é preservado após o login.
 - **Cópia de critérios entre bancas.** Ao criar uma nova banca, é possível selecionar uma banca anterior para copiar seu instrumento, critérios e pesos.
-- **Acesso por QR Code à banca inteira.** O administrador pode gerar um link/QR individual para cada avaliador designado; após a confirmação, o avaliador entra sem cadastro manual e acessa todos os projetos da banca.
+- **Acesso por QR Code à banca inteira.** Administradores, superadministradores e coordenadores podem gerar um único link/QR universal; qualquer avaliador ativo designado escolhe o próprio nome, entra sem cadastro manual e acessa todos os projetos da banca.
 - **Links individuais de avaliação.** Administradores e coordenadores podem gerar um link temporário, vinculado a uma banca, projeto e avaliador. O token é armazenado apenas como hash, expira em 2 horas, é consumido uma única vez e cria a sessão do avaliador para levá-lo diretamente à avaliação.
 - **Cadastro administrativo de alunos e avaliadores.** Em *Pessoas e permissões*, administradores criam o acesso de um **aluno** ou de um **avaliador** com e-mail e senha e ativam o vínculo imediatamente, sem solicitação de cadastro. Alunos cadastrados já ficam disponíveis para serem vinculados a projetos.
 - **Rubricas por critério.** Peso, escala de notas (mínimo e máximo) e descritores por faixa de nota.
@@ -200,6 +200,4 @@ Lê `supabase/migrations/*.sql` e confere se toda tabela, coluna, relacionamento
 
 ### Migração adicional
 
-A migração `20261127000000_acesso_banca_token.sql` cria os tokens individuais para acesso seguro a uma banca inteira. Execute-a depois das migrações anteriores.
-
-A migração `20261127120000_exclusao_projetos.sql` adiciona a permissão de exclusão de projetos para administradores e coordenadores. Aplique-a também no Supabase para habilitar a nova ação.
+A migração `20261127000000_acesso_banca_token.sql` cria a tabela de tokens para acesso seguro a uma banca inteira. Execute também `20261127000001_acesso_banca_universal.sql` depois dela para permitir um único link compartilhado por todos os avaliadores designados.

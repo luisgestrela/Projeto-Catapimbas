@@ -48,33 +48,6 @@ r.post("/", comInstituicao, exigePermissao("projeto:criar"), async (req, res) =>
   res.status(201).json({ id });
 });
 
-r.post("/lote", comInstituicao, exigePermissao("projeto:criar"), async (req, res) => {
-  const quantidade = inteiro(req.body?.quantidade, "quantidade", { min: 1, max: 500 });
-  const ano = new Date().getFullYear();
-  const existentes = await consultar(supabase.from("projeto").select("nome").eq("instituicao_id", req.instituicaoId).like("nome", "Projeto - %").limit(5000));
-  const inicio = existentes.reduce((max, p) => Math.max(max, Number(p.nome.match(/^Projeto - (\d+)$/)?.[1] || 0)), 0) + 1;
-  const criados = [];
-  for (let i = 1; i <= quantidade; i++) {
-    const nome = `Projeto - ${String(inicio + i - 1).padStart(2, "0")}`;
-    const id = await rpc("salvar_projeto", { p_inst: req.instituicaoId, p_id: null, p_dados: {
-      nome, descricao: "", status: "ativo", ano, semestre: "1", equipe: "", curso: "",
-      dataRealizacao: new Date().toISOString().slice(0, 10), orientadorId: null, alunosIds: [],
-    }, p_ator: req.usuario.id });
-    criados.push(id);
-  }
-  res.status(201).json({ ids: criados, quantidade: criados.length });
-});
-
-r.delete("/:id", comInstituicao, exigePermissao("projeto:excluir"), async (req, res) => {
-  const id = inteiro(req.params.id, "id");
-  const projeto = await consultar(supabase.from("projeto").select("id").eq("id", id).eq("instituicao_id", req.instituicaoId).maybeSingle());
-  if (!projeto) throw new ErroHttp(404, "Projeto não encontrado.");
-  const associado = await consultar(supabase.from("banca_projeto").select("id").eq("projeto_id", id).eq("instituicao_id", req.instituicaoId).limit(1));
-  if (associado.length) throw new ErroHttp(409, "Este projeto participa de uma banca e não pode ser excluído.");
-  await consultar(supabase.from("projeto").delete().eq("id", id).eq("instituicao_id", req.instituicaoId));
-  res.json({ ok: true });
-});
-
 r.put("/:id", comInstituicao, exigePermissao("projeto:editar"), async (req, res) => {
   const id = inteiro(req.params.id, "id");
   if (req.papel === "orientador") {
