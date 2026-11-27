@@ -31,7 +31,12 @@ async function carregarAcesso(token) {
     : [];
   const idsUsuarios = vinculos.filter((v) => v.situacao === "ativo" && v.papel === "avaliador").map((v) => v.usuario_id);
   const avaliadores = idsUsuarios.length ? await consultar(supabase.from("usuario").select("id, nome").in("id", idsUsuarios)) : [];
-  const projetos = await consultar(supabase.from("banca_projeto").select("projeto_id, projeto:projeto_id(nome)").eq("banca_id", acesso.banca_id).eq("instituicao_id", acesso.instituicao_id));
+  const participacoes = await consultar(supabase.from("banca_projeto").select("projeto_id")
+    .eq("banca_id", acesso.banca_id).eq("instituicao_id", acesso.instituicao_id));
+  const idsProjetos = participacoes.map((p) => p.projeto_id);
+  const projetos = idsProjetos.length
+    ? await consultar(supabase.from("projeto").select("id, nome").in("id", idsProjetos).eq("instituicao_id", acesso.instituicao_id))
+    : [];
   return { acesso, usuario, banca, avaliadores: avaliadores.sort((a, b) => a.nome.localeCompare(b.nome)), projetos };
 }
 
@@ -40,7 +45,7 @@ r.get("/:token", async (req, res) => {
   res.json({
     avaliador: { id: usuario.id, nome: usuario.nome }, avaliadores,
     banca: { id: banca.id, nome: banca.nome, inicio: banca.inicio, fim: banca.fim },
-    projetos: projetos.map((p) => ({ id: p.projeto_id, nome: p.projeto?.nome || "Projeto" })),
+    projetos: projetos.map((p) => ({ id: p.id, nome: p.nome })),
     expiraEm: acesso.expira_em,
   });
 });
