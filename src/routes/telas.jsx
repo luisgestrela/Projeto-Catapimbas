@@ -298,11 +298,21 @@ export function Projetos() {
     titulo={somenteMeus ? "Meus projetos" : "Projetos"}
     subtitulo={papel === "aluno" ? "Projetos dos quais você é integrante." : papel === "orientador" ? "Projetos vinculados a você como orientador." : "Consulte, filtre e acompanhe os projetos."}
     podeCriar={["superadmin", "administrador", "coordenador"].includes(papel)}
+    podeExcluir={podeExcluirProjeto(app)} onExcluir={(p) => confirmarExclusaoProjeto(app, p)}
     onFiltrar={(v) => { setF(v); setPagina(1); }} onPagina={setPagina}
     onNovo={() => nav("/projetos/novo")} onAbrir={(p) => nav(`/projetos/${p.id}`)} />;
 }
 
 const podeEditarProjeto = (app) => gerencia(app.papel) || app.papel === "superadmin";
+// Mesmo critério do servidor (permissão projeto:excluir): administrador, coordenador e superadmin.
+const podeExcluirProjeto = (app) => gerencia(app.papel) || app.papel === "superadmin";
+
+async function confirmarExclusaoProjeto(app, p) {
+  const aviso = `Excluir o projeto "${p.nome}"?\n\nEle será removido também das bancas em que participa. Esta ação não pode ser desfeita.`;
+  if (!window.confirm(aviso)) return false;
+  const r = await app.excluirProjeto(p.id);
+  return !r.erro;
+}
 
 export function ProjetoDetalhe() {
   const app = useApp();
@@ -327,7 +337,9 @@ export function ProjetoDetalhe() {
     };
   }) : undefined;
   return <P.ProjetoDetalhePage projeto={{ ...p, orientador: nomeUsuario(app.db, p.orientadorId), integrantes, bancas, resultados, instituicao: app.papel === "superadmin" ? nomeInstituicao(app.db, p.instituicaoId) : "" }}
-    podeEditar={podeEditarProjeto(app)} podeGerarAcesso={app.papel === "administrador" || app.papel === "superadmin" || app.papel === "coordenador"}
+    podeEditar={podeEditarProjeto(app)} podeExcluir={podeExcluirProjeto(app)}
+    onExcluir={async () => { if (await confirmarExclusaoProjeto(app, p)) nav("/projetos"); }}
+    podeGerarAcesso={app.papel === "administrador" || app.papel === "superadmin" || app.papel === "coordenador"}
     onGerarLink={(bancaId, avaliadorId) => app.gerarLinkAvaliacao(bancaId, p.id, avaliadorId)}
     onVerResultados={(bancaId) => nav(`/bancas/${bancaId}/resultados`)}
     onEditar={() => nav(`/projetos/${p.id}/editar`)} onVoltar={() => nav("/projetos")} />;
@@ -402,7 +414,10 @@ export function BancaForm() {
   const { db, instId } = app;
   return <P.BancaFormPage key={id || "nova"} inicial={existente || {}} erros={erros}
     bancasExistentes={id ? [] : db.bancas.filter((b) => b.id !== existente?.id && b.instrumentoId).map((b) => ({ id: b.id, nome: b.nome, inicio: b.inicio, instrumentoId: b.instrumentoId, pesos: b.pesos, criterios: b.criterios }))}
-    projetos={db.projetos.filter((p) => p.instituicaoId === instId && (p.status === "ativo" || existente?.projetosIds.includes(p.id))).map(({ id: i, nome }) => ({ id: i, nome }))}
+    projetos={db.projetos.filter((p) => p.instituicaoId === instId && (p.status === "ativo" || existente?.projetosIds.includes(p.id)))}
+    orientadores={pessoasComPapel(db, "orientador", instId)} alunosProjeto={pessoasComPapel(db, "aluno", instId)}
+    cursos={[...new Set(db.projetos.filter((p) => p.instituicaoId === instId).map((p) => p.curso).filter(Boolean))]}
+    onSalvarProjeto={podeEditarProjeto(app) ? (dados, pid) => app.salvarProjeto(dados, pid) : undefined}
     avaliadores={comPapelNaInst(db, instId, "avaliador").map(({ id: i, nome }) => ({ id: i, nome }))}
     instrumentos={db.instrumentos.filter((i) => i.instituicaoId === instId)}
     podeCriarInstrumento={app.papel === "administrador"} onIrParaCriterios={() => nav("/criterios")}
