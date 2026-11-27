@@ -192,6 +192,8 @@ export function AppProvider({ children }) {
       };
       return id ? api.put(`/projetos/${id}`, corpo) : api.post("/projetos", corpo);
     }),
+    criarProjetosEmLote: (quantidade, instituicaoId) => acao(() => api.post("/projetos/lote", { quantidade: Number(quantidade), ...(instituicaoId ? { instituicaoId: Number(instituicaoId) } : {}) })),
+    excluirProjeto: (id) => acao(() => api.del(`/projetos/${id}`)),
     salvarBanca: (dados, id) => acao(() => {
       const corpo = {
         nome: dados.nome, inicio: dados.inicio, fim: dados.fim, instrumentoId: Number(dados.instrumentoId),
@@ -204,8 +206,8 @@ export function AppProvider({ children }) {
       () => api.post(`/bancas/${bancaId}/projetos/${projetoId}/acesso`, { avaliadorId }),
       { silencioso: true },
     ),
-    gerarLinkBanca: (bancaId) => acao(
-      () => api.post(`/bancas/${bancaId}/acesso`, {}),
+    gerarLinkBanca: (bancaId, avaliadorId) => acao(
+      () => api.post(`/bancas/${bancaId}/acesso`, { avaliadorId }),
       { silencioso: true },
     ),
     publicarResultado: (bancaId) => acao(() => api.post(`/bancas/${bancaId}/publicar`)),

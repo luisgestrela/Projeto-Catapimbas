@@ -298,8 +298,12 @@ export function Projetos() {
     titulo={somenteMeus ? "Meus projetos" : "Projetos"}
     subtitulo={papel === "aluno" ? "Projetos dos quais você é integrante." : papel === "orientador" ? "Projetos vinculados a você como orientador." : "Consulte, filtre e acompanhe os projetos."}
     podeCriar={["superadmin", "administrador", "coordenador"].includes(papel)}
+    podeExcluir={["superadmin", "administrador", "coordenador"].includes(papel)}
+    podeCriarLote={["superadmin", "administrador", "coordenador"].includes(papel) && (papel !== "superadmin" || !!f.instituicaoId)}
     onFiltrar={(v) => { setF(v); setPagina(1); }} onPagina={setPagina}
-    onNovo={() => nav("/projetos/novo")} onAbrir={(p) => nav(`/projetos/${p.id}`)} />;
+    onNovo={() => nav("/projetos/novo")} onAbrir={(p) => nav(`/projetos/${p.id}`)}
+    onExcluir={(p) => { if (window.confirm(`Excluir o projeto “${p.nome}”? Esta ação não pode ser desfeita.`)) app.excluirProjeto(p.id); }}
+    onCriarLote={(quantidade) => app.criarProjetosEmLote(quantidade, papel === "superadmin" ? f.instituicaoId : app.instId)} />;
 }
 
 const podeEditarProjeto = (app) => gerencia(app.papel) || app.papel === "superadmin";
@@ -388,7 +392,7 @@ export function BancaDetalhe() {
     criterios: b.criterios || [],
   };
   return <P.BancaDetalhePage banca={banca} podeEditar={gerencia(app.papel)} podeGerarAcesso={app.papel === "administrador" || app.papel === "superadmin"}
-    onGerarLink={() => app.gerarLinkBanca(b.id)} onVoltar={() => nav("/bancas")}
+    onGerarLink={(avaliadorId) => app.gerarLinkBanca(b.id, avaliadorId)} onVoltar={() => nav("/bancas")}
     onEditar={() => nav(`/bancas/${b.id}/editar`)} onVerResultados={() => nav(`/bancas/${b.id}/resultados`)} />;
 }
 

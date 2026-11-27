@@ -1,4 +1,4 @@
--- Token temporário de acesso a uma banca inteira.
+-- Link individual de acesso a uma banca inteira.
 -- O token puro nunca é persistido; somente seu hash SHA-256 é armazenado.
 create table banca_acesso (
   id bigint generated always as identity primary key,
