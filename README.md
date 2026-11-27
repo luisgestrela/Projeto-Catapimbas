@@ -10,6 +10,8 @@ Plataforma web multi-institucional para **gestão e avaliação de startups e pr
 - **Cadastro com aprovação.** O visitante solicita acesso e o administrador aprova ou recusa (com justificativa).
 - **Projetos e bancas.** Cadastro, filtros, paginação, detalhes, equipes e avaliadores designados.
 - **Acesso rápido aos projetos.** Cada projeto possui link direto copiável e QR Code para compartilhamento com avaliadores; o destino é preservado após o login.
+- **Cópia de critérios entre bancas.** Ao criar uma nova banca, é possível selecionar uma banca anterior para copiar seu instrumento, critérios e pesos.
+- **Acesso por QR Code à banca inteira.** O administrador pode gerar um link/QR individual para cada avaliador designado; após a confirmação, o avaliador entra sem cadastro manual e acessa todos os projetos da banca.
 - **Links individuais de avaliação.** Administradores e coordenadores podem gerar um link temporário, vinculado a uma banca, projeto e avaliador. O token é armazenado apenas como hash, expira em 2 horas, é consumido uma única vez e cria a sessão do avaliador para levá-lo diretamente à avaliação.
 - **Cadastro administrativo de alunos e avaliadores.** Em *Pessoas e permissões*, administradores criam o acesso de um **aluno** ou de um **avaliador** com e-mail e senha e ativam o vínculo imediatamente, sem solicitação de cadastro. Alunos cadastrados já ficam disponíveis para serem vinculados a projetos.
 - **Rubricas por critério.** Peso, escala de notas (mínimo e máximo) e descritores por faixa de nota.
@@ -194,3 +196,8 @@ Lê `supabase/migrations/*.sql` e confere se toda tabela, coluna, relacionamento
 - O envio de e-mail não está integrado: em desenvolvimento o link de redefinição aparece no console da API, e a tela de nova senha ainda não existe no frontend (a rota `POST /api/auth/redefinir` está pronta).
 - As consultas retornam até 5.000 linhas por tabela; paginação no servidor é o próximo passo para volumes maiores.
 - O desempate configurável por banca está registrado em `banca.criterio_desempate`; a política implementada é a da seção "Ranking ponderado".
+
+
+### Migração adicional
+
+A migração `20261127000000_acesso_banca_token.sql` cria os tokens individuais para acesso seguro a uma banca inteira. Execute-a depois das migrações anteriores.

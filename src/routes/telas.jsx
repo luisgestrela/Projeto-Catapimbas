@@ -121,6 +121,28 @@ export function AcessoAvaliacao() {
     }} />;
 }
 
+export function AcessoBanca() {
+  const app = useApp();
+  const nav = useNavigate();
+  const { token } = useParams();
+  const [acesso, setAcesso] = useState(null);
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
+  useEffect(() => {
+    let ativo = true;
+    app.consultarLinkBanca(token).then((dados) => { if (ativo) setAcesso(dados); })
+      .catch((e) => { if (ativo) setErro(e.message); });
+    return () => { ativo = false; };
+  }, [app, token]);
+  return <P.AcessoBancaPage acesso={acesso} erro={erro} carregando={carregando}
+    onEntrar={async (usuarioId) => {
+      setCarregando(true);
+      const r = await app.entrarPorLinkBanca(token, usuarioId);
+      if (r.erro) { setErro(r.erro); setCarregando(false); return; }
+      nav(r.destino, { replace: true });
+    }} />;
+}
+
 export function ContaPendente() {
   const app = useApp();
   const nav = useNavigate();
@@ -352,18 +374,21 @@ export function BancaDetalhe() {
   if (!b) return <SemAcesso />;
   const { db } = app;
   const banca = {
+    id: b.id,
     nome: b.nome, periodo: periodoBanca(b), status: statusBanca(b),
     // Cada projeto mostra quantas avaliações já chegaram em relação às previstas (uma por avaliador designado).
     projetos: b.projetosIds.map((pid) => db.projetos.find((p) => p.id === pid)).filter(Boolean).map((p) => ({
       ...p, previstas: b.avaliadoresIds.length, recebidas: db.avaliacoes.filter((a) => a.bancaId === b.id && a.projetoId === p.id).length,
     })),
+    avaliadoresDetalhes: b.avaliadoresIds.map((uid) => ({ id: uid, nome: nomeUsuario(db, uid) })),
     avaliadores: b.avaliadoresIds.map((uid) => ({
       nome: nomeUsuario(db, uid), total: b.projetosIds.length,
       avaliados: db.avaliacoes.filter((a) => a.bancaId === b.id && a.avaliadorId === uid).length,
     })),
     criterios: b.criterios || [],
   };
-  return <P.BancaDetalhePage banca={banca} podeEditar={gerencia(app.papel)} onVoltar={() => nav("/bancas")}
+  return <P.BancaDetalhePage banca={banca} podeEditar={gerencia(app.papel)} podeGerarAcesso={app.papel === "administrador" || app.papel === "superadmin"}
+    onGerarLink={(avaliadorId) => app.gerarLinkBanca(b.id, avaliadorId)} onVoltar={() => nav("/bancas")}
     onEditar={() => nav(`/bancas/${b.id}/editar`)} onVerResultados={() => nav(`/bancas/${b.id}/resultados`)} />;
 }
 
@@ -376,6 +401,7 @@ export function BancaForm() {
   if (id && !existente) return <SemAcesso />;
   const { db, instId } = app;
   return <P.BancaFormPage key={id || "nova"} inicial={existente || {}} erros={erros}
+    bancasExistentes={id ? [] : db.bancas.filter((b) => b.id !== existente?.id && b.instrumentoId).map((b) => ({ id: b.id, nome: b.nome, inicio: b.inicio, instrumentoId: b.instrumentoId, pesos: b.pesos, criterios: b.criterios }))}
     projetos={db.projetos.filter((p) => p.instituicaoId === instId && (p.status === "ativo" || existente?.projetosIds.includes(p.id))).map(({ id: i, nome }) => ({ id: i, nome }))}
     avaliadores={comPapelNaInst(db, instId, "avaliador").map(({ id: i, nome }) => ({ id: i, nome }))}
     instrumentos={db.instrumentos.filter((i) => i.instituicaoId === instId)}

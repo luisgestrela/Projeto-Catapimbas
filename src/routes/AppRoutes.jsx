@@ -83,6 +83,7 @@ export default function AppRoutes() {
       <Route path="/recuperar-senha" element={<SoDeslogado><T.Recuperar /></SoDeslogado>} />
       <Route path="/conta-pendente" element={<T.ContaPendente />} />
       <Route path="/acesso-avaliacao/:token" element={<T.AcessoAvaliacao />} />
+      <Route path="/acesso-banca/:token" element={<T.AcessoBanca />} />
 
       <Route element={<Shell exigeInstituicao={false} />}>
         <Route path="/trocar-instituicao" element={<T.TrocarInstituicao />} />

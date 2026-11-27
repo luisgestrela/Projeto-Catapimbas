@@ -74,6 +74,28 @@ r.post("/:id/projetos/:projetoId/acesso", exigePermissao("banca:gerir"), somente
   res.status(201).json({ token, expiraEm });
 });
 
+// Gera um link individual para a banca inteira. Ao entrar, o avaliador poderá
+// escolher qualquer projeto participante da banca na tela de avaliação.
+r.post("/:id/acesso", exigePermissao("banca:gerir"), somenteAdmin, async (req, res) => {
+  const bancaId = inteiro(req.params.id, "id");
+  const avaliadorId = inteiro(req.body?.avaliadorId, "avaliadorId");
+  const vinculo = await consultar(supabase.from("vinculo_institucional").select("id, situacao, papel")
+    .eq("usuario_id", avaliadorId).eq("instituicao_id", req.instituicaoId).maybeSingle());
+  if (!vinculo || vinculo.situacao !== "ativo" || vinculo.papel !== "avaliador") throw new ErroHttp(404, "Avaliador não encontrado nesta instituição.");
+  const designacao = await consultar(supabase.from("banca_avaliador").select("id")
+    .eq("banca_id", bancaId).eq("vinculo_id", vinculo.id).eq("instituicao_id", req.instituicaoId).maybeSingle());
+  if (!designacao) throw new ErroHttp(403, "O avaliador não está designado para esta banca.");
+  const banca = await consultar(supabase.from("banca").select("id").eq("id", bancaId).eq("instituicao_id", req.instituicaoId).maybeSingle());
+  if (!banca) throw new ErroHttp(404, "Banca não encontrada.");
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiraEm = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+  await consultar(supabase.from("banca_acesso").insert({
+    instituicao_id: req.instituicaoId, banca_id: bancaId, avaliador_id: avaliadorId,
+    token_hash: crypto.createHash("sha256").update(token).digest("hex"), criado_por: req.usuario.id, expira_em: expiraEm,
+  }));
+  res.status(201).json({ token, expiraEm });
+});
+
 async function carregarVisivel(req) {
   const id = inteiro(req.params.id, "id");
   const dados = await dadosDaBanca(req.instituicaoId, id);

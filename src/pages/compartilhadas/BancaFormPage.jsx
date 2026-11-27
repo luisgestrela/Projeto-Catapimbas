@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PageHeader, Card, Input, Select, Button, InstrumentoAjuda } from "../../components";
 
 export default function BancaFormPage({
-  inicial = {}, projetos = [], avaliadores = [], instrumentos = [], avaliacoesExistentes = false, erros = {},
+  inicial = {}, projetos = [], avaliadores = [], instrumentos = [], bancasExistentes = [], avaliacoesExistentes = false, erros = {},
   podeCriarInstrumento = false, onIrParaCriterios, onSubmit, onCancelar,
 }) {
   const [f, setF] = useState({
@@ -11,6 +11,7 @@ export default function BancaFormPage({
   });
   const instrumento = instrumentos.find((i) => String(i.id) === String(f.instrumentoId));
   const usaveis = instrumentos.filter((i) => (i.criterios || []).length > 0);
+  const bancaOrigem = bancasExistentes.find((b) => String(b.id) === String(f.bancaOrigemId));
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const alternar = (campo, id) =>
     setF({ ...f, [campo]: f[campo].includes(id) ? f[campo].filter((x) => x !== id) : [...f[campo], id] });
@@ -47,6 +48,11 @@ export default function BancaFormPage({
 
           <div className="instrumento-box">
             <InstrumentoAjuda compacto />
+            {!inicial.id && bancasExistentes.length > 0 && <Select label="Copiar critérios de uma banca anterior (opcional)" name="bancaOrigemId" placeholder="Não copiar; escolher instrumento abaixo" value={f.bancaOrigemId || ""} onChange={(e) => {
+              const origem = bancasExistentes.find((b) => String(b.id) === e.target.value);
+              setF({ ...f, bancaOrigemId: e.target.value, instrumentoId: origem?.instrumentoId || f.instrumentoId, pesos: origem?.pesos || f.pesos });
+            }} options={bancasExistentes.map((b) => ({ value: b.id, label: `${b.nome} — ${b.inicio || ""}` }))} hint="Copia o instrumento, os critérios e os pesos usados na banca selecionada." />}
+            {bancaOrigem && <p className="field-hint">Critérios copiados: {(bancaOrigem.criterios || []).map((c) => c.titulo).join(", ") || "os critérios do instrumento selecionado"}.</p>}
             {semInstrumento ? (
               <div className="alert alert-aviso" role="status">
                 <strong>Sua instituição ainda não tem nenhum instrumento de avaliação.</strong>

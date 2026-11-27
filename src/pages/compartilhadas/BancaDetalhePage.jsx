@@ -1,4 +1,4 @@
-import { PageHeader, Card, Badge, DataTable, Button, Progresso } from "../../components";
+import { PageHeader, Card, Badge, DataTable, Button, Progresso, BancaAcessoRapido } from "../../components";
 
 // Situação de cada projeto na banca: quantas das avaliações previstas (uma por avaliador designado) já foram enviadas.
 function SituacaoProjeto({ recebidas = 0, previstas = 0 }) {
@@ -8,7 +8,7 @@ function SituacaoProjeto({ recebidas = 0, previstas = 0 }) {
   return <Badge tone="warning">Pendente</Badge>;
 }
 
-export default function BancaDetalhePage({ banca = {}, podeEditar = false, onEditar, onVerResultados, onVoltar }) {
+export default function BancaDetalhePage({ banca = {}, podeEditar = false, podeGerarAcesso = false, onGerarLink, onEditar, onVerResultados, onVoltar }) {
   const projetos = banca.projetos || [];
   const previstasTotal = projetos.reduce((s, p) => s + (p.previstas ?? 0), 0);
   const recebidasTotal = projetos.reduce((s, p) => s + Math.min(p.recebidas ?? 0, p.previstas ?? 0), 0);
@@ -31,6 +31,7 @@ export default function BancaDetalhePage({ banca = {}, podeEditar = false, onEdi
         </div>
         <p className="muted" style={{ marginBottom: 0 }}>{recebidasTotal} de {previstasTotal} avaliações previstas já foram enviadas.</p>
       </Card>
+      {podeGerarAcesso && <BancaAcessoRapido bancaId={banca.id} bancaNome={banca.nome} avaliadores={banca.avaliadoresDetalhes || []} podeGerar onGerarLink={onGerarLink} />}
       <div className="grid-2">
         <Card title="Projetos participantes">
           <DataTable columns={[

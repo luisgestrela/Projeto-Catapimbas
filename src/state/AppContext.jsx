@@ -153,6 +153,15 @@ export function AppProvider({ children }) {
       }
     },
     consultarLinkAvaliacao: (token) => api.get(`/acesso-avaliacao/${encodeURIComponent(token)}`),
+    consultarLinkBanca: (token) => api.get(`/acesso-banca/${encodeURIComponent(token)}`),
+    async entrarPorLinkBanca(token, usuarioId) {
+      try {
+        const acesso = await api.post(`/acesso-banca/${encodeURIComponent(token)}/entrar`, { usuarioId: Number(usuarioId) });
+        escolher(acesso.instituicaoId);
+        await carregar();
+        return { destino: `/minhas-bancas/${acesso.bancaId}/avaliar` };
+      } catch (e) { return { erro: e.message }; }
+    },
 
     async salvarInstituicao(dados, id) {
       const r = await acao(() => (id ? api.put(`/instituicoes/${id}`, dados) : api.post("/instituicoes", dados)), { silencioso: true });
@@ -193,6 +202,10 @@ export function AppProvider({ children }) {
     designarAvaliadores: (bancaId, avaliadoresIds) => acao(() => api.put(`/bancas/${bancaId}/avaliadores`, { avaliadoresIds }), { silencioso: true }),
     gerarLinkAvaliacao: (bancaId, projetoId, avaliadorId) => acao(
       () => api.post(`/bancas/${bancaId}/projetos/${projetoId}/acesso`, { avaliadorId }),
+      { silencioso: true },
+    ),
+    gerarLinkBanca: (bancaId, avaliadorId) => acao(
+      () => api.post(`/bancas/${bancaId}/acesso`, { avaliadorId }),
       { silencioso: true },
     ),
     publicarResultado: (bancaId) => acao(() => api.post(`/bancas/${bancaId}/publicar`)),
