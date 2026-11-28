@@ -11,7 +11,7 @@ const colunasResultados = (onVer) => [
   { key: "acoes", header: "", render: (r) => <Button variant="secondary" size="sm" onClick={() => onVer?.(r.id)}>Ver resultados</Button> },
 ];
 
-export default function ProjetoDetalhePage({ projeto = {}, podeEditar = false, podeExcluir = false, podeGerarAcesso = false, onGerarLink, onEditar, onExcluir, onVoltar, onVerResultados }) {
+export default function ProjetoDetalhePage({ projeto = {}, podeEditar = false, podeGerarAcesso = false, onGerarLink, onEditar, onVoltar, onVerResultados }) {
   const colunas = [
     { key: "nome", header: "Nome" },
     { key: "funcao", header: "Função" },
@@ -21,7 +21,7 @@ export default function ProjetoDetalhePage({ projeto = {}, podeEditar = false, p
   return (
     <>
       <PageHeader title={projeto.nome || "Projeto"} subtitle={`${projeto.ano || ""}/${projeto.semestre || ""}${projeto.instituicao ? ` · ${projeto.instituicao}` : ""}`}
-        actions={<><Button variant="secondary" onClick={onVoltar}>Voltar</Button>{podeEditar && <Button onClick={onEditar}>Editar</Button>}{podeExcluir && <Button variant="danger" onClick={onExcluir}>Excluir</Button>}</>} />
+        actions={<><Button variant="secondary" onClick={onVoltar}>Voltar</Button>{podeEditar && <Button onClick={onEditar}>Editar</Button>}</>} />
       {podeGerarAcesso && <ProjetoAcessoRapido projetoId={projeto.id} projetoNome={projeto.nome} bancas={projeto.bancas} podeGerar onGerarLink={onGerarLink} />}
       <Card title="Resumo" actions={<Badge status={projeto.status} />}>
         <p>{projeto.descricao || "Sem descrição."}</p>

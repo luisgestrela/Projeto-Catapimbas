@@ -4,7 +4,7 @@ import { PageHeader, FilterBar, Input, Select, DataTable, Badge, Button, Paginat
 
 const VAZIO = { busca: "", nome: "", orientador: "", equipe: "", aluno: "", curso: "", ano: "", semestre: "", mes: "", dataInicio: "", dataFim: "", situacao: "", instituicaoId: "", ordenarPor: "nome" };
 
-export default function ProjetosPage({ projetos = [], instituicoes, cursos = [], totalGeral = 0, titulo = "Projetos", subtitulo = "Consulte, filtre e acompanhe os projetos.", pagina = 1, totalPaginas = 1, podeCriar = false, podeExcluir = false, onFiltrar, onPagina, onNovo, onAbrir, onExcluir, onExportar, totalFiltrado = 0 }) {
+export default function ProjetosPage({ projetos = [], instituicoes, cursos = [], totalGeral = 0, titulo = "Projetos", subtitulo = "Consulte, filtre e acompanhe os projetos.", pagina = 1, totalPaginas = 1, podeCriar = false, onFiltrar, onPagina, onNovo, onAbrir, onExportar, totalFiltrado = 0 }) {
   const [f, setF] = useState(VAZIO);
   const [sel, setSel] = useState([]);
   const alternar = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -18,7 +18,6 @@ export default function ProjetosPage({ projetos = [], instituicoes, cursos = [],
     { key: "equipe", header: "Equipe" },
     { key: "periodo", header: "Período", render: (p) => `${p.ano}/${p.semestre}${p.dataRealizacao ? ` · ${formatarData(p.dataRealizacao)}` : ""}` },
     { key: "status", header: "Situação", render: (p) => <Badge status={p.status} /> },
-    ...(podeExcluir ? [{ key: "acoes", header: "", render: (p) => <Button variant="danger" size="sm" aria-label={`Excluir ${p.nome}`} onClick={() => onExcluir?.(p)}>Excluir</Button> }] : []),
   ];
   return (
     <>

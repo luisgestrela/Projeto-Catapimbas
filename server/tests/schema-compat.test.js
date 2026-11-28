@@ -86,9 +86,8 @@ for (const m of sql.matchAll(/create (?:or replace )?function (\w+)\(([^)]*)\)/g
 
 const excecoesSql = new Set([...sql.matchAll(/raise exception '(\w+)'/g)].map((m) => m[1]));
 const tuplas = (comando) => {
-  // Varre todos os inserts (as migrações posteriores também acrescentam permissões e vínculos).
-  const blocos = [...sql.matchAll(new RegExp(`insert into ${comando}[^;]*?values([\\s\\S]*?);`, "g"))];
-  return blocos.flatMap((m) => [...m[1].matchAll(/\('([\w:]+)',\s*'([^']*)'/g)].map((t) => [t[1], t[2]]));
+  const m = sql.match(new RegExp(`insert into ${comando}[^;]*?values([\\s\\S]*?);`));
+  return m ? [...m[1].matchAll(/\('([\w:]+)',\s*'([^']*)'/g)].map((t) => [t[1], t[2]]) : [];
 };
 const papeisSql = new Set(tuplas("papel \\(codigo, nome\\)").map(([c]) => c));
 const permissoesSql = new Set(tuplas("permissao \\(codigo, descricao\\)").map(([c]) => c));

@@ -192,7 +192,6 @@ export function AppProvider({ children }) {
       };
       return id ? api.put(`/projetos/${id}`, corpo) : api.post("/projetos", corpo);
     }),
-    excluirProjeto: (id) => acao(() => api.del(`/projetos/${id}`)),
     salvarBanca: (dados, id) => acao(() => {
       const corpo = {
         nome: dados.nome, inicio: dados.inicio, fim: dados.fim, instrumentoId: Number(dados.instrumentoId),

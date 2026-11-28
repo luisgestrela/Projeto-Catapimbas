@@ -60,11 +60,4 @@ r.put("/:id", comInstituicao, exigePermissao("projeto:editar"), async (req, res)
   res.json({ id });
 });
 
-// Exclui o projeto (e o remove das bancas sem notas). Quem já recebeu avaliações só pode ser arquivado.
-r.delete("/:id", comInstituicao, exigePermissao("projeto:excluir"), async (req, res) => {
-  const id = inteiro(req.params.id, "id");
-  await rpc("excluir_projeto", { p_inst: req.instituicaoId, p_id: id, p_ator: req.usuario.id });
-  res.json({ id });
-});
-
 export default r;

@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { PageHeader, Card, Input, Select, Button, InstrumentoAjuda, ProjetoEditorModal } from "../../components";
+import { PageHeader, Card, Input, Select, Button, InstrumentoAjuda } from "../../components";
 
 export default function BancaFormPage({
   inicial = {}, projetos = [], avaliadores = [], instrumentos = [], bancasExistentes = [], avaliacoesExistentes = false, erros = {},
   podeCriarInstrumento = false, onIrParaCriterios, onSubmit, onCancelar,
-  orientadores = [], alunosProjeto = [], cursos = [], onSalvarProjeto,
 }) {
-  const [editando, setEditando] = useState(null); // projeto aberto no editor
   const [f, setF] = useState({
     nome: inicial.nome || "", inicio: inicial.inicio || "", fim: inicial.fim || "", instrumentoId: inicial.instrumentoId || "",
     projetosIds: inicial.projetosIds || [], avaliadoresIds: inicial.avaliadoresIds || [], pesos: inicial.pesos || {},
@@ -97,19 +95,7 @@ export default function BancaFormPage({
               </div>
             </fieldset>
           )}
-          <fieldset>
-            <legend><strong>Projetos participantes</strong></legend>
-            {projetos.length === 0 && <p className="muted">Nenhum projeto ativo. Cadastre projetos na aba Projetos.</p>}
-            {projetos.length > 0 && onSalvarProjeto && <p className="field-hint">Use “Editar” para alterar nome, orientador, equipe e demais dados do projeto sem sair desta tela.</p>}
-            {projetos.map((p) => (
-              <div key={p.id} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                <label className="check">
-                  <input type="checkbox" checked={f.projetosIds.includes(p.id)} onChange={() => alternar("projetosIds", p.id)} /> {p.nome}
-                </label>
-                {onSalvarProjeto && <Button variant="secondary" size="sm" aria-label={`Editar projeto ${p.nome}`} onClick={() => setEditando(p)}>Editar</Button>}
-              </div>
-            ))}
-          </fieldset>
+          {lista("Projetos participantes", projetos, "projetosIds", "Nenhum projeto ativo. Cadastre projetos na aba Projetos.")}
           {lista("Avaliadores designados", avaliadores, "avaliadoresIds", "Nenhum avaliador aprovado. Aprove pedidos na aba Aprovações ou mude o papel de alguém em Pessoas e permissões.")}
           <div className="row">
             <Button type="submit" disabled={semInstrumento || nenhumUsavel}>Salvar banca</Button>
@@ -117,10 +103,6 @@ export default function BancaFormPage({
           </div>
         </form>
       </Card>
-      {editando && (
-        <ProjetoEditorModal key={editando.id} projeto={editando} orientadores={orientadores} alunos={alunosProjeto} cursos={cursos}
-          onSalvar={(dados) => onSalvarProjeto(dados, editando.id)} onFechar={() => setEditando(null)} />
-      )}
     </>
   );
 }

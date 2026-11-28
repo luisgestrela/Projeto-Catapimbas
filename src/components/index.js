@@ -16,7 +16,6 @@ export { default as Logo } from "./Logo";
 export { default as Modal } from "./Modal";
 export { default as PageHeader } from "./PageHeader";
 export { default as Pagination } from "./Pagination";
-export { default as ProjetoEditorModal } from "./ProjetoEditorModal";
 export { default as Podium } from "./Podium";
 export { default as Progresso } from "./Progresso";
 export { default as RatingInput } from "./RatingInput";

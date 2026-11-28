@@ -80,13 +80,19 @@ r.post("/:id/acesso", exigePermissao("banca:gerir"), somenteAdmin, async (req, r
   const bancaId = inteiro(req.params.id, "id");
   const banca = await consultar(supabase.from("banca").select("id").eq("id", bancaId).eq("instituicao_id", req.instituicaoId).maybeSingle());
   if (!banca) throw new ErroHttp(404, "Banca não encontrada.");
-  const designados = await consultar(supabase.from("banca_avaliador").select("id")
+  const designados = await consultar(supabase.from("banca_avaliador").select("id, vinculo_id")
     .eq("banca_id", bancaId).eq("instituicao_id", req.instituicaoId));
   if (!designados.length) throw new ErroHttp(400, "A banca precisa ter ao menos um avaliador designado.");
+  // Compatibilidade com a primeira versão da tabela, que exigia avaliador_id NOT NULL.
+  // O link continua universal: este ID não restringe quem poderá entrar; a autorização
+  // real é feita depois, contra todos os avaliadores designados na banca.
+  const primeiroVinculo = await consultar(supabase.from("vinculo_institucional").select("usuario_id")
+    .eq("id", designados[0].vinculo_id).eq("instituicao_id", req.instituicaoId).maybeSingle());
+  if (!primeiroVinculo) throw new ErroHttp(400, "Não foi possível identificar os avaliadores designados.");
   const token = crypto.randomBytes(32).toString("hex");
   const expiraEm = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
   await consultar(supabase.from("banca_acesso").insert({
-    instituicao_id: req.instituicaoId, banca_id: bancaId, avaliador_id: null,
+    instituicao_id: req.instituicaoId, banca_id: bancaId, avaliador_id: primeiroVinculo.usuario_id,
     token_hash: crypto.createHash("sha256").update(token).digest("hex"), criado_por: req.usuario.id, expira_em: expiraEm,
   }));
   res.status(201).json({ token, expiraEm });
