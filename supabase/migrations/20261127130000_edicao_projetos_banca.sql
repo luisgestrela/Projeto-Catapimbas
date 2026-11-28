@@ -38,4 +38,7 @@ $$;
 revoke all on function atualizar_projetos_banca(bigint, bigint, jsonb, bigint) from public, anon, authenticated;
 grant execute on function atualizar_projetos_banca(bigint, bigint, jsonb, bigint) to service_role;
 
+revoke all on all functions in schema public from public, anon, authenticated;
+grant execute on all functions in schema public to service_role;
+
 notify pgrst, 'reload schema';
