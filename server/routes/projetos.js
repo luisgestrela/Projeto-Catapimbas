@@ -48,6 +48,22 @@ r.post("/", comInstituicao, exigePermissao("projeto:criar"), async (req, res) =>
   res.status(201).json({ id });
 });
 
+// Cria vários projetos de uma vez, nomeados "<prefixo> - 01", "<prefixo> - 02"… (tudo ou nada).
+r.post("/lote", comInstituicao, exigePermissao("projeto:criar"), async (req, res) => {
+  const b = req.body || {};
+  const dados = {
+    quantidade: inteiro(b.quantidade, "quantidade", { min: 1, max: 100 }),
+    inicio: b.inicio ? inteiro(b.inicio, "inicio", { min: 1, max: 9999 }) : 1,
+    prefixo: texto(b.prefixo || "Projeto", "prefixo", { min: 1, max: 100 }),
+    ano: inteiro(b.ano, "ano", { min: 2000, max: 2100 }),
+    semestre: opcao(String(b.semestre), "semestre", ["1", "2"]),
+    curso: texto(b.curso, "curso", { max: 80, obrigatorio: false }),
+    dataRealizacao: dataIso(b.dataRealizacao, "dataRealizacao"),
+  };
+  const criados = await rpc("criar_projetos_lote", { p_inst: req.instituicaoId, p_dados: dados, p_ator: req.usuario.id });
+  res.status(201).json({ criados });
+});
+
 r.put("/:id", comInstituicao, exigePermissao("projeto:editar"), async (req, res) => {
   const id = inteiro(req.params.id, "id");
   if (req.papel === "orientador") {

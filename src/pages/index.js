@@ -14,6 +14,7 @@ export { default as CriteriosPage } from "./admin/CriteriosPage";
 export { default as AuditoriaPage } from "./admin/AuditoriaPage";
 export { default as DashboardPage } from "./compartilhadas/DashboardPage";
 export { default as ProjetosPage } from "./compartilhadas/ProjetosPage";
+export { default as ProjetosEmMassaPage } from "./compartilhadas/ProjetosEmMassaPage";
 export { default as ProjetoFormPage } from "./compartilhadas/ProjetoFormPage";
 export { default as ProjetoDetalhePage } from "./compartilhadas/ProjetoDetalhePage";
 export { default as BancasPage } from "./compartilhadas/BancasPage";

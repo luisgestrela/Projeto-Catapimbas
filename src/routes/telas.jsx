@@ -300,7 +300,7 @@ export function Projetos() {
     podeCriar={["superadmin", "administrador", "coordenador"].includes(papel)}
     podeExcluir={podeExcluirProjeto(app)} onExcluir={(p) => confirmarExclusaoProjeto(app, p)}
     onFiltrar={(v) => { setF(v); setPagina(1); }} onPagina={setPagina}
-    onNovo={() => nav("/projetos/novo")} onAbrir={(p) => nav(`/projetos/${p.id}`)} />;
+    onNovo={() => nav("/projetos/novo")} onNovoEmMassa={() => nav("/projetos/em-massa")} onAbrir={(p) => nav(`/projetos/${p.id}`)} />;
 }
 
 const podeEditarProjeto = (app) => gerencia(app.papel) || app.papel === "superadmin";
@@ -343,6 +343,25 @@ export function ProjetoDetalhe() {
     onGerarLink={(bancaId, avaliadorId) => app.gerarLinkAvaliacao(bancaId, p.id, avaliadorId)}
     onVerResultados={(bancaId) => nav(`/bancas/${bancaId}/resultados`)}
     onEditar={() => nav(`/projetos/${p.id}/editar`)} onVoltar={() => nav("/projetos")} />;
+}
+
+export function ProjetosEmMassa() {
+  const app = useApp();
+  const nav = useNavigate();
+  const [erro, setErro] = useState("");
+  if (!podeEditarProjeto(app)) return <SemAcesso />;
+  const naPlataforma = app.papel === "superadmin"; // sem instituição escolhida: o superadmin escolhe a universidade no formulário
+  const existentes = projetosVisiveis(app);
+  return <P.ProjetosEmMassaPage projetosExistentes={existentes.map((p) => ({ nome: p.nome, instituicaoId: p.instituicaoId }))}
+    cursos={[...new Set(existentes.map((p) => p.curso).filter(Boolean))]} erro={erro}
+    instituicoes={naPlataforma ? app.db.instituicoes.filter((i) => i.status === "ativa") : undefined}
+    onCancelar={() => nav("/projetos")}
+    onSubmit={async (f) => {
+      setErro("");
+      const r = await app.criarProjetosEmMassa({ ...f, instituicaoId: naPlataforma ? f.instituicaoId : undefined });
+      if (r.erro) return setErro(r.erro);
+      nav("/projetos");
+    }} />;
 }
 
 export function ProjetoForm() {

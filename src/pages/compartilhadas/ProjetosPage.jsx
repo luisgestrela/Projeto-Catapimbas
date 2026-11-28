@@ -4,7 +4,7 @@ import { PageHeader, FilterBar, Input, Select, DataTable, Badge, Button, Paginat
 
 const VAZIO = { busca: "", nome: "", orientador: "", equipe: "", aluno: "", curso: "", ano: "", semestre: "", mes: "", dataInicio: "", dataFim: "", situacao: "", instituicaoId: "", ordenarPor: "nome" };
 
-export default function ProjetosPage({ projetos = [], instituicoes, cursos = [], totalGeral = 0, titulo = "Projetos", subtitulo = "Consulte, filtre e acompanhe os projetos.", pagina = 1, totalPaginas = 1, podeCriar = false, podeExcluir = false, onFiltrar, onPagina, onNovo, onAbrir, onExcluir, onExportar, totalFiltrado = 0 }) {
+export default function ProjetosPage({ projetos = [], instituicoes, cursos = [], totalGeral = 0, titulo = "Projetos", subtitulo = "Consulte, filtre e acompanhe os projetos.", pagina = 1, totalPaginas = 1, podeCriar = false, podeExcluir = false, onFiltrar, onPagina, onNovo, onNovoEmMassa, onAbrir, onExcluir, onExportar, totalFiltrado = 0 }) {
   const [f, setF] = useState(VAZIO);
   const [sel, setSel] = useState([]);
   const alternar = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -26,6 +26,7 @@ export default function ProjetosPage({ projetos = [], instituicoes, cursos = [],
         <Button variant="secondary" onClick={() => onExportar?.(sel)} disabled={totalFiltrado === 0}>
           {sel.length ? `Exportar Excel (${sel.length} selecionados)` : `Exportar Excel (${totalFiltrado} filtrados)`}
         </Button>
+        {podeCriar && onNovoEmMassa && <Button variant="secondary" onClick={onNovoEmMassa}>Criar em massa</Button>}
         {podeCriar && <Button onClick={onNovo}>Novo projeto</Button>}
       </>} />
       <FilterBar onSubmit={() => onFiltrar?.(f)} onClear={() => { setF(VAZIO); onFiltrar?.(VAZIO); }}>

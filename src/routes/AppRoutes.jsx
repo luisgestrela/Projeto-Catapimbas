@@ -99,6 +99,7 @@ export default function AppRoutes() {
         {/* Projetos: gestão vê todos; orientador e aluno só os vinculados a eles. */}
         <Route path="/projetos" element={so(["superadmin", ...INSTITUCIONAL], <T.Projetos />)} />
         <Route path="/projetos/novo" element={so(["superadmin", ...GESTAO], <T.ProjetoForm />)} />
+        <Route path="/projetos/em-massa" element={so(["superadmin", ...GESTAO], <T.ProjetosEmMassa />)} />
         <Route path="/projetos/:id" element={so(["superadmin", ...INSTITUCIONAL], <T.ProjetoDetalhe />)} />
         <Route path="/projetos/:id/editar" element={so(["superadmin", ...GESTAO], <T.ProjetoForm />)} />
 

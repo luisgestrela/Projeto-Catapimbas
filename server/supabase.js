@@ -35,6 +35,7 @@ const ERROS_NEGOCIO = {
   justificativa_obrigatoria: [400, "Justificativa obrigatória."],
   nota_imutavel: [409, "Notas enviadas não podem ser alteradas diretamente."],
   projeto_com_avaliacao: [409, "Não é possível remover da banca um projeto que já recebeu avaliações."],
+  quantidade_invalida: [400, "Informe uma quantidade de 1 a 100 projetos."],
   projeto_com_avaliacoes: [409, "Este projeto já recebeu avaliações e não pode ser excluído. Arquive-o em vez disso."],
   avaliador_com_notas: [409, "Não é possível remover um avaliador que já lançou notas nesta banca."],
   nao_encontrado: [404, "Registro não encontrado."],

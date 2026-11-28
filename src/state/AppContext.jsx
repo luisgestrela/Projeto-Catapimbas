@@ -192,6 +192,11 @@ export function AppProvider({ children }) {
       };
       return id ? api.put(`/projetos/${id}`, corpo) : api.post("/projetos", corpo);
     }),
+    criarProjetosEmMassa: (dados) => acao(() => api.post("/projetos/lote", {
+      quantidade: Number(dados.quantidade), inicio: Number(dados.inicio) || undefined, prefixo: dados.prefixo,
+      ano: Number(dados.ano), semestre: String(dados.semestre), curso: dados.curso, dataRealizacao: dados.dataRealizacao,
+      ...(dados.instituicaoId ? { instituicaoId: Number(dados.instituicaoId) } : {}),
+    }), { silencioso: true }),
     excluirProjeto: (id) => acao(() => api.del(`/projetos/${id}`)),
     salvarBanca: (dados, id) => acao(() => {
       const corpo = {
